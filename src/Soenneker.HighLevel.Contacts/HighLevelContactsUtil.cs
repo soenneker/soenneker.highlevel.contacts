@@ -36,7 +36,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
     {
         contact.Email = contact.Email?.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Upserting contact ({email}) to High Level location ({LocationId})...", contact.Email, contact.LocationId);
 
         HighLevelOpenApiClient client = await _highLevelClient.Get(apiKey, cancellationToken).NoSync();
@@ -67,7 +67,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
 
     public async ValueTask<ContactsByIdSuccessfulResponseDto?> GetById(string apiKey, string contactId, CancellationToken cancellationToken = default)
     {
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Getting contact from High Level with ID ({ContactId})...", contactId);
 
         HighLevelOpenApiClient client = await _highLevelClient.Get(apiKey, cancellationToken).NoSync();
@@ -79,7 +79,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
     {
         email = email.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Getting contact from High Level with email ({Email}) in location ({LocationId})...", email, locationId);
 
         var searchBody = new ContactsSearchContactsAdvancedRequest
@@ -101,7 +101,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
     {
         updateDto.Email = updateDto.Email?.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Updating contact ({ContactId}) in High Level...", contactId);
 
         HighLevelOpenApiClient client = await _highLevelClient.Get(apiKey, cancellationToken).NoSync();
