@@ -47,6 +47,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.HighLevel.ClientUtil" Version="11.0.473" />
+        <PackageReference Include="Soenneker.HighLevel.ClientUtil" Version="11.0.474" />
     </ItemGroup>
 </Project>
