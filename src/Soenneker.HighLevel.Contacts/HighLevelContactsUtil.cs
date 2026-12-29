@@ -1,9 +1,6 @@
 using Microsoft.Extensions.Logging;
 using System;
-using Microsoft.Kiota.Abstractions.Serialization;
-using Microsoft.Kiota.Serialization.Json;
 using Soenneker.HighLevel.Contacts.Abstract;
-using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +13,6 @@ using Soenneker.HighLevel.OpenApiClient.Models;
 
 namespace Soenneker.HighLevel.Contacts;
 
-/// <inheritdoc cref="IHighLevelContactsUtil" />
 public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
 {
     private static readonly Action<ILogger, string?, string?, Exception?> _logUpsert =
@@ -33,8 +29,6 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
 
     private static readonly Action<ILogger, string?, Exception?> _logDelete =
         LoggerMessage.Define<string?>(LogLevel.Warning, default, "Deleting contact ({ContactId}) from High Level...");
-
-    private static readonly JsonParseNodeFactory _parseNodeFactory = new();
 
     private readonly IHighLevelClientUtil _highLevelClient;
     private readonly ILogger<HighLevelContactsUtil> _logger;
@@ -61,7 +55,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
         return await client.Contacts.Upsert.PostAsync(contact, cancellationToken: cancellationToken).NoSync();
     }
 
-    public async ValueTask<ContactsSearchSuccessfulResponseDto?> Search(string apiKey, ContactsSearchContactsAdvancedRequest searchBody,
+    public async ValueTask<SearchContactSuccessResponseDto?> Search(string apiKey, SearchBodyV2Dto searchBody,
         CancellationToken cancellationToken = default)
     {
         if (_log)
@@ -69,16 +63,7 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
 
         HighLevelOpenApiClient client = await _highLevelClient.Get(apiKey, cancellationToken).NoSync();
 
-        Stream? response = await client.Contacts.Search.PostAsync(searchBody, cancellationToken: cancellationToken).NoSync();
-
-        if (response is null)
-            return null;
-
-        await using (response)
-        {
-            IParseNode root = await _parseNodeFactory.GetRootParseNodeAsync("application/json", response, cancellationToken).NoSync();
-            return root.GetObjectValue(ContactsSearchSuccessfulResponseDto.CreateFromDiscriminatorValue);
-        }
+        return await client.Contacts.Search.PostAsync(searchBody, cancellationToken: cancellationToken).NoSync();
     }
 
     public async ValueTask<ContactsByIdSuccessfulResponseDto?> GetById(string apiKey, string contactId, CancellationToken cancellationToken = default)
@@ -91,24 +76,21 @@ public sealed class HighLevelContactsUtil : IHighLevelContactsUtil
         return await client.Contacts[contactId].GetAsync(cancellationToken: cancellationToken).NoSync();
     }
 
-    public async ValueTask<ContactsSearchSchema?> GetByEmail(string apiKey, string email, string locationId, CancellationToken cancellationToken = default)
+    public async ValueTask<Contact?> GetByEmail(string apiKey, string email, string locationId, CancellationToken cancellationToken = default)
     {
         email = email.ToLowerInvariantFast();
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logGetByEmail(_logger, email, locationId, null);
 
-        var searchBody = new ContactsSearchContactsAdvancedRequest
+        var searchBody = new SearchBodyV2Dto
         {
-            AdditionalData =
-            {
-                ["locationId"] = locationId,
-                ["query"] = email,
-                ["limit"] = 1
-            }
+            LocationId = locationId,
+            Query = email,
+            PageLimit = 1
         };
 
-        ContactsSearchSuccessfulResponseDto? response = await Search(apiKey, searchBody, cancellationToken).NoSync();
+        SearchContactSuccessResponseDto? response = await Search(apiKey, searchBody, cancellationToken).NoSync();
         return response?.Contacts is { Count: > 0 } contacts ? contacts[0] : null;
     }
 

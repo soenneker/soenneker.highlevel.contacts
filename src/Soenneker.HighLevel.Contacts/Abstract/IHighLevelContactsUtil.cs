@@ -25,7 +25,7 @@ public interface IHighLevelContactsUtil
     /// <param name="searchBody">The search criteria containing filters for the contact search.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The search response, or <see langword="null"/> when the API returns no body.</returns>
-    ValueTask<ContactsSearchSuccessfulResponseDto?> Search(string apiKey, ContactsSearchContactsAdvancedRequest searchBody,
+    ValueTask<SearchContactSuccessResponseDto?> Search(string apiKey, SearchBodyV2Dto searchBody,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -45,7 +45,7 @@ public interface IHighLevelContactsUtil
     /// <param name="locationId">The location ID to search within.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The first matching contact, or <see langword="null"/> when none is returned.</returns>
-    ValueTask<ContactsSearchSchema?> GetByEmail(string apiKey, string email, string locationId, CancellationToken cancellationToken = default);
+    ValueTask<Contact?> GetByEmail(string apiKey, string email, string locationId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Updates an existing contact by ID.

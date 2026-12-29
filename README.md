@@ -55,7 +55,7 @@ ContactsByIdSuccessfulResponseDto? byId = await contacts.GetById(
     contactId,
     cancellationToken);
 
-ContactsSearchSchema? byEmail = await contacts.GetByEmail(
+Contact? byEmail = await contacts.GetByEmail(
     apiKey,
     "person@example.com",
     locationId,
@@ -67,7 +67,7 @@ ContactsSearchSchema? byEmail = await contacts.GetByEmail(
 ## Other operations
 
 ```csharp
-ContactsSearchSuccessfulResponseDto? matches = await contacts.Search(
+SearchContactSuccessResponseDto? matches = await contacts.Search(
     apiKey,
     searchRequest,
     cancellationToken);
